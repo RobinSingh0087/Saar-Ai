@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saar AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: #DAF1DE;
+            background: radial-gradient(circle at 15% 20%, rgba(142,182,155,0.35), transparent 40%),
+                        radial-gradient(circle at 85% 75%, rgba(35,83,71,0.7), transparent 45%),
+                        #0B2B26;
+            background-attachment: fixed;
+        }
+        .container {
+            max-width: 680px;
+            margin: 50px 16px;
+            padding: 32px;
+            background: #163832;
+            border: 1px solid #235347;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(5, 31, 32, 0.6);
+        }
+        @media (min-width: 760px) { .container { margin-left: auto; margin-right: auto; } }
+        .logo { display: block; margin: 0 auto; }
+        h1 { text-align: center; font-size: 36px; color: #DAF1DE; margin: 12px 0 28px; }
+        h3 { text-align: center; margin-top: -20px; margin-bottom: 40px; color: #8EB69B; font-weight: normal; }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        textarea {
+            height: 200px;
+            padding: 10px;
+            font-size: 16px;
+            color: #DAF1DE;
+            background: #0B2B26;
+            border: 2px solid #235347;
+            border-radius: 12px;
+        }
+        textarea::placeholder { color: #8EB69B; }
+        textarea:focus { outline: 2px solid #8EB69B; border-color: transparent; }
+        button {
+            color: #051F20;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 12px;
+            background: #8EB69B;
+            box-shadow: 0 8px 18px rgba(5, 31, 32, 0.5);
+        }
+        button:hover { background: #DAF1DE; }
+        button:disabled { opacity: 0.6; cursor: wait; }
+        #summary-output {
+            margin-top: 20px;
+            padding: 15px;
+            min-height: 100px;
+            line-height: 1.6;
+            background: #0B2B26;
+            border-left: 4px solid #8EB69B;
+            border-radius: 12px;
+        }
+        #summary-heading { text-align: left; color: #8EB69B; font-weight: bold; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <svg class="logo" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="#8EB69B"/>
+            <path d="M16 19h32M16 28h32M16 37h22M16 46h12" stroke="#051F20" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <h1>Saar AI</h1>
+        <h3>Text summarizer using HuggingFace Transformer</h3>
+        <p>Write or Paste your content below for quick summarization:</p>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+
+        <div id="summary-output">
+            <h3 id="summary-heading">Content Summary</h3>
+            <p id="summary-text"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const submitButton = e.target.querySelector("button");
+
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dialogue }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
